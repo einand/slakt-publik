@@ -1,0 +1,3 @@
+{{ define "main" }}
+<section class="panel"><a class="back" href="{{ "" | relURL }}">← Till släktträdet</a><h1>{{ .Title }}</h1>{{ .Content }}<ul class="person-list">{{ range .Pages.ByTitle }}<li><a href="{{ .RelPermalink }}">{{ .Title }}</a><span>#{{ .Params.id }} {{ .Params.life }}</span></li>{{ end }}</ul></section>
+{{ end }}

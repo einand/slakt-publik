@@ -1,0 +1,8 @@
+{{- $dest := .Destination -}}
+{{- $match := findRE "^([0-9]+)\\.md$" $dest -}}
+{{- if $match -}}
+{{- $name := strings.TrimSuffix ".md" $dest -}}
+{{- with .Page.Site.GetPage (printf "/personer/%s" $name) -}}
+<a href="{{ .RelPermalink }}">{{ $.Text | safeHTML }}</a>
+{{- else -}}{{ $.Text | safeHTML }}{{- end -}}
+{{- else -}}<a href="{{ $dest | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text | safeHTML }}</a>{{- end -}}

@@ -1,0 +1,3 @@
+{{ define "main" }}
+<article class="card"><a class="back" href="{{ "" | relURL }}">← Till släktträdet</a><p class="eyebrow">Personakt #{{ .Params.id }} {{ .Params.life }}</p><h1>{{ .Title }}</h1><details class="toc"><summary>Innehåll</summary>{{ .TableOfContents }}</details><div class="prose">{{ .Content }}</div><p class="card-note">Offentlig utgåva. Källhänvisningar och osäkerheter har bevarats; vissa originalbilagor finns endast i forskningsarkivet.</p></article>
+{{ end }}

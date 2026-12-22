@@ -1,0 +1,12 @@
+baseURL = 'https://einand.github.io/slakt-publik/'
+locale = 'sv-SE'
+defaultContentLanguage = 'sv'
+title = 'Andersson och Tomson – släktträd'
+publishDir = 'docs'
+disableKinds = ['taxonomy', 'term', 'RSS', 'sitemap']
+ignoreLogs = ["warning-goldmark-raw-html"]
+[markup.goldmark.renderer]
+unsafe = false
+[markup.tableOfContents]
+startLevel = 2
+endLevel = 3
