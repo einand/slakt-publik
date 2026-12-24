@@ -1,0 +1,10 @@
+{{- $node := index .people .id -}}
+{{- if and $node (not (in .path .id)) -}}
+  {{- .scratch.Add (printf "g%02d" .level) (slice $node) -}}
+  {{- $next := .path | append .id -}}
+  {{- range $node.parents -}}
+    {{- if lt $.level 30 -}}
+      {{- partial "mobile-walk.html" (dict "scratch" $.scratch "people" $.people "id" .id "path" $next "level" (add $.level 1)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

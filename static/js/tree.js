@@ -4,7 +4,7 @@ const D=JSON.parse(document.getElementById('tree-data').textContent),people=D.pe
 const index=new Map(D.index.map(p=>[p.id,p]));
 const base=new URL('.',location.href);const href=id=>new URL('personer/'+id+'/',base).href;
 const el=(name,attrs={},text)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',name);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));if(text!==undefined)n.textContent=text;return n};
-const W=200,H=77,GAP=22,LEVEL=125;let branch='both',scale=1,fullWidth=0,fullHeight=0,mode=matchMedia('(max-width:760px)').matches?'list':'graph',trail=[],expanded=false;
+const W=200,H=77,GAP=22,LEVEL=125;let branch='both',scale=1,fullWidth=0,fullHeight=0,mode=matchMedia('(max-width:760px), (any-pointer:coarse)').matches?'list':'graph',trail=[],expanded=false;
 function wrap(str,max=25){const words=str.split(/\s+/),lines=[];let current='';for(const word of words){if(current&&current.length+word.length+1>max){lines.push(current);current=word}else current+=(current?' ':'')+word;}if(current)lines.push(current);return lines.slice(0,3);}
 function build(){
  const limit=Number(depth.value),roots=branch==='both'?D.roots:[branch],nodes=[],edges=[];
@@ -45,7 +45,7 @@ function renderFocus(){
  const bar=make('nav','ancestry-trail');bar.setAttribute('aria-label','Vald släktgren');
  const root=make('button','','Start');root.onclick=()=>{trail=[];renderFocus()};bar.append(root);
  trail.forEach((id,i)=>{const p=people[id],btn=make('button','',p.name);btn.onclick=()=>{trail=trail.slice(0,i+1);renderFocus()};if(i===trail.length-1)btn.setAttribute('aria-current','page');bar.append(btn)});focus.append(bar);
- const id=trail.at(-1),p=people[id], current=make('div','mobile-current');current.append(make('span','person-label','Vald person · generation '+(trail.length)));
+ const id=trail[trail.length-1],p=people[id], current=make('div','mobile-current');current.append(make('span','person-label','Vald person · generation '+(trail.length)));
  const title=make(p.hasCard?'a':'strong','person-name','#'+p.number+' '+p.name);if(p.hasCard)title.href=href(p.number);current.append(title);if(p.life)current.append(make('span','person-life',p.life));focus.append(current);
  const heading=make('p','parents-caption','Föräldrar');focus.append(heading);
  if(!p.parents.length)focus.append(make('p','muted','Inga ytterligare föräldrar registrerade i trädet.'));
@@ -53,10 +53,10 @@ function renderFocus(){
 }
 function renderGenerations(){
  generations.replaceChildren();const groups=[],seen=new Set();let max=Number(depth.value);
- function visit(id,level,path=[]){if(!people[id]||path.includes(id)||level>=max)return;const key=id+':'+level;if(seen.has(key))return;seen.add(key);(groups[level]??=[]).push({id,path});for(const e of people[id].parents||[])visit(e.id,level+1,[...path,id])}
+ function visit(id,level,path=[]){if(!people[id]||path.includes(id)||level>=max)return;const key=id+':'+level;if(seen.has(key))return;seen.add(key);(groups[level]||(groups[level]=[])).push({id,path});for(const e of people[id].parents||[])visit(e.id,level+1,[...path,id])}
  for(const id of rootIds())visit(id,0);
  generationCount.textContent=groups.length+' generationer från John eller Elle · '+seen.size+' rutor (inklusive okända)';
- groups.forEach((group,i)=>{const details=make('details','generation');details.open=expanded||i===0;const summary=make('summary','', 'Generation '+(i+1)+' · '+group.length+' personer');details.append(summary);const list=make('div','generation-people');for(const entry of group)list.append(personRow(entry.id,'','',entry.path));details.append(list);generations.append(details)});
+ groups.forEach((group,i)=>{const details=make('details','generation');details.open=expanded||i===0;const summary=make('summary','', 'Generation '+(i+1)+' · '+group.length+(group.length===1?' person':' personer'));details.append(summary);const list=make('div','generation-people');for(const entry of group)list.append(personRow(entry.id,'','',entry.path));details.append(list);generations.append(details)});
  toggle.textContent=expanded?'Stäng alla':'Öppna alla';
 }
 function refresh(){
@@ -64,7 +64,7 @@ function refresh(){
  document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.view===mode)));
  if(list){renderFocus();renderGenerations()}else{build()}
 }
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{mode=b.dataset.view;refresh()});
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=(event)=>{event.preventDefault();mode=b.dataset.view;refresh()});
 document.querySelectorAll('[data-branch]').forEach(b=>b.onclick=()=>{branch=b.dataset.branch;trail=[];document.querySelectorAll('[data-branch]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));refresh()});
 depth.onchange=refresh;toggle.onclick=()=>{expanded=!expanded;renderGenerations()};
 document.getElementById('minus').onclick=()=>setZoom(scale/1.25);document.getElementById('plus').onclick=()=>setZoom(scale*1.25);document.getElementById('fit').onclick=()=>setZoom(Math.min(1,scroll.clientWidth/fullWidth));
