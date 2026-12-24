@@ -41,11 +41,11 @@ function personRow(id, label='', edgeType='', path=[]){
 }
 function renderFocus(){
  focus.replaceChildren();const h=make('h3','','Följ en gren');focus.append(h);
- if(!trail.length){focus.append(make('p','muted','Välj en person för att se föräldrarna. Namnet öppnar personakten.'));for(const id of rootIds())if(people[id])focus.append(personRow(id,'Utgångspunkt'));return}
+ if(!trail.length){focus.append(make('p','muted','Välj en person för att se föräldrarna. Namnet öppnar personakten.'));for(const id of rootIds())if(people[id])focus.append(personRow(id,'Utgångspunkt · generation 3'));return}
  const bar=make('nav','ancestry-trail');bar.setAttribute('aria-label','Vald släktgren');
  const root=make('button','','Start');root.onclick=()=>{trail=[];renderFocus()};bar.append(root);
  trail.forEach((id,i)=>{const p=people[id],btn=make('button','',p.name);btn.onclick=()=>{trail=trail.slice(0,i+1);renderFocus()};if(i===trail.length-1)btn.setAttribute('aria-current','page');bar.append(btn)});focus.append(bar);
- const id=trail[trail.length-1],p=people[id], current=make('div','mobile-current');current.append(make('span','person-label','Vald person · generation '+(trail.length)));
+ const id=trail[trail.length-1],p=people[id], current=make('div','mobile-current');current.append(make('span','person-label','Vald person · generation '+(trail.length+2)+' från Ein'));
  const title=make(p.hasCard?'a':'strong','person-name','#'+p.number+' '+p.name);if(p.hasCard)title.href=href(p.number);current.append(title);if(p.life)current.append(make('span','person-life',p.life));focus.append(current);
  const heading=make('p','parents-caption','Föräldrar');focus.append(heading);
  if(!p.parents.length)focus.append(make('p','muted','Inga ytterligare föräldrar registrerade i trädet.'));
@@ -55,8 +55,8 @@ function renderGenerations(){
  generations.replaceChildren();const groups=[],seen=new Set();let max=Number(depth.value);
  function visit(id,level,path=[]){if(!people[id]||path.includes(id)||level>=max)return;const key=id+':'+level;if(seen.has(key))return;seen.add(key);(groups[level]||(groups[level]=[])).push({id,path});for(const e of people[id].parents||[])visit(e.id,level+1,[...path,id])}
  for(const id of rootIds())visit(id,0);
- generationCount.textContent=groups.length+' generationer från John eller Elle · '+seen.size+' rutor (inklusive okända)';
- groups.forEach((group,i)=>{const details=make('details','generation');details.open=expanded||i===0;const summary=make('summary','', 'Generation '+(i+1)+' · '+group.length+(group.length===1?' person':' personer'));details.append(summary);const list=make('div','generation-people');for(const entry of group)list.append(personRow(entry.id,'','',entry.path));details.append(list);generations.append(details)});
+ generationCount.textContent='Generation 3–'+(groups.length+2)+' från Ein · '+seen.size+' rutor (inklusive okända)';
+ groups.forEach((group,i)=>{const details=make('details','generation');details.open=expanded||i===0;const summary=make('summary','', 'Generation '+(i+3)+' · '+group.length+(group.length===1?' person':' personer'));details.append(summary);const list=make('div','generation-people');for(const entry of group)list.append(personRow(entry.id,'','',entry.path));details.append(list);generations.append(details)});
  toggle.textContent=expanded?'Stäng alla':'Öppna alla';
 }
 function refresh(){

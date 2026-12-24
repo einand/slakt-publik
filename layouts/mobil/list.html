@@ -6,11 +6,11 @@
 {{ $scratch := newScratch }}
 {{ partial "mobile-walk.html" (dict "scratch" $scratch "people" $tree.people "id" $root "path" (slice) "level" 1) }}
 {{ $groups := $scratch.Values }}
-<section class="panel static-branch" id="{{ $root }}"><h2>{{ (index $tree.people $root).name }}</h2><p class="muted">{{ len $groups }} generationer från {{ $root }}. Tryck på en generation för att visa personerna.</p>
+<section class="panel static-branch" id="{{ $root }}"><h2>{{ (index $tree.people $root).name }}</h2><p class="muted">Generation 3–{{ add (len $groups) 2 }} från Ein. Tryck på en generation för att visa personerna.</p>
 {{ $gen := 0 }}
 {{ range $key, $group := $groups }}
 {{ $gen = add $gen 1 }}
-<details class="generation" {{ if eq $gen 1 }}open{{ end }}><summary>Generation {{ $gen }} · {{ len $group }} {{ if eq (len $group) 1 }}person{{ else }}personer{{ end }}</summary>
+<details class="generation" {{ if eq $gen 1 }}open{{ end }}><summary>Generation {{ add $gen 2 }} · {{ len $group }} {{ if eq (len $group) 1 }}person{{ else }}personer{{ end }}</summary>
 <div class="generation-people">{{ range $p := $group }}<article class="mobile-person {{ $p.kind }}"><div class="person-info">{{ if $p.hasCard }}<a class="person-name" href="{{ printf "personer/%d/" (int $p.number) | relURL }}">#{{ $p.number }} {{ $p.name }}</a>{{ else }}<strong class="person-name">#{{ $p.number }} {{ $p.name }}</strong>{{ end }}{{ with $p.life }}<span class="person-life">{{ . }}</span>{{ end }}
 {{ with $p.parents }}<div class="static-parents"><span class="person-label">Föräldrar</span>{{ range . }}{{ $par := index $tree.people .id }}{{ if $par.hasCard }}<a href="{{ printf "personer/%d/" (int $par.number) | relURL }}">{{ $par.name }}{{ if eq .type "unknown" }} (osäkert samband){{ end }}</a>{{ else }}<span>{{ $par.name }}</span>{{ end }}{{ end }}</div>{{ end }}</div></article>{{ end }}</div>
 </details>
